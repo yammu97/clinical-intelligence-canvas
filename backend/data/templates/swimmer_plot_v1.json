@@ -1,0 +1,77 @@
+{
+  "id": "swimmer_plot_v1",
+  "name": "Swimmer Plot",
+  "type": "swimmer",
+  "description": "Patient treatment timeline with configurable lane segments, event markers, and status indicators. Config-driven: lanes define colored segments, markers[] define overlay events, status defines end-of-lane icons.",
+  "sql": "WITH first_dose AS (\n  SELECT\n    comprehendid,\n    usubjid,\n    MIN(exstdtc) AS first_dose_date,\n    MIN(exstdy) AS first_dose_day\n  FROM RPT_EX\n  WHERE access_type = 'blind'\n    AND studyid = '{study_id}'\n  GROUP BY comprehendid, usubjid\n),\nresponse_data AS (\n  SELECT\n    rd.comprehendid,\n    rd.usubjid,\n    rd.arm,\n    rd.visit,\n    rd.visitnum,\n    COALESCE(rd.overall_response_derived, rd.overall_response) AS response,\n    rd.rsdy AS response_day,\n    rd.rsdtc AS response_date\n  FROM RPT_DISEASE_RESPONSE_PIVOTAL_DETAIL rd\n  WHERE rd.access_type = 'blind'\n    AND rd.studyid = '{study_id}'\n    AND COALESCE(rd.overall_response_derived, rd.overall_response) IS NOT NULL\n),\nsubject_status AS (\n  SELECT\n    comprehendid,\n    usubjid,\n    arm,\n    treatment_status,\n    CASE\n      WHEN subj_cr_flag = 'Yes' THEN 'CR'\n      WHEN subj_pr_flag = 'Yes' THEN 'PR'\n      WHEN subj_sd_flag = 'Yes' THEN 'SD'\n      WHEN subj_pd_flag = 'Yes' THEN 'PD'\n      ELSE 'NE'\n    END AS best_overall_response\n  FROM RPT_DISEASE_RESPONSE_SUMMARY\n  WHERE access_type = 'blind'\n    AND studyid = '{study_id}'\n),\nae_markers AS (\n  SELECT\n    ae.comprehendid,\n    ae.usubjid,\n    ae.aeterm,\n    ae.aebodsys,\n    ae.aetoxgr,\n    ae.aesev,\n    ae.aeser,\n    ae.aestdtc AS ae_date,\n    (ae.aestdtc::date - fd.first_dose_date::date) AS ae_study_day\n  FROM RPT_AE ae\n  INNER JOIN first_dose fd ON ae.comprehendid = fd.comprehendid\n  WHERE ae.access_type = 'blind'\n    AND ae.studyid = '{study_id}'\n    AND (\n      ae.aetoxgr IN ('GRADE 3', 'GRADE 4', 'GRADE 5')\n      OR ae.aesev = 'SEVERE'\n      OR ae.aeser = 'Serious'\n    )\n),\ndose_mods AS (\n  SELECT\n    ex.comprehendid,\n    ex.usubjid,\n    ex.exacn,\n    ex.exdose,\n    ex.exstdtc AS mod_date,\n    (ex.exstdtc::date - fd.first_dose_date::date) AS mod_study_day\n  FROM RPT_EX ex\n  INNER JOIN first_dose fd ON ex.comprehendid = fd.comprehendid\n  WHERE ex.access_type = 'blind'\n    AND ex.studyid = '{study_id}'\n    AND ex.exacn IS NOT NULL\n    AND ex.exacn NOT IN ('', 'DOSE NOT CHANGED')\n)\nSELECT\n  'response' AS data_type,\n  fd.usubjid,\n  ss.arm,\n  ss.best_overall_response,\n  ss.treatment_status,\n  rd.visit,\n  rd.response,\n  rd.response_day,\n  rd.response_date::TEXT AS event_date,\n  NULL AS ae_term,\n  NULL AS ae_grade,\n  NULL AS ae_serious,\n  NULL AS dose_action,\n  NULL AS dose_amount\nFROM first_dose fd\nINNER JOIN response_data rd ON fd.comprehendid = rd.comprehendid\nINNER JOIN subject_status ss ON fd.comprehendid = ss.comprehendid\n\nUNION ALL\n\nSELECT\n  'ae' AS data_type,\n  am.usubjid,\n  NULL AS arm,\n  NULL AS best_overall_response,\n  NULL AS treatment_status,\n  NULL AS visit,\n  NULL AS response,\n  am.ae_study_day AS response_day,\n  am.ae_date::TEXT AS event_date,\n  am.aeterm AS ae_term,\n  am.aetoxgr AS ae_grade,\n  am.aeser AS ae_serious,\n  NULL AS dose_action,\n  NULL AS dose_amount\nFROM ae_markers am\n\nUNION ALL\n\nSELECT\n  'dose_mod' AS data_type,\n  dm.usubjid,\n  NULL AS arm,\n  NULL AS best_overall_response,\n  NULL AS treatment_status,\n  NULL AS visit,\n  NULL AS response,\n  dm.mod_study_day AS response_day,\n  dm.mod_date::TEXT AS event_date,\n  NULL AS ae_term,\n  NULL AS ae_grade,\n  NULL AS ae_serious,\n  dm.exacn AS dose_action,\n  dm.exdose::TEXT AS dose_amount\nFROM dose_mods dm\nORDER BY usubjid, response_day",
+  "field_map": {
+    "data_type": "data_type",
+    "subject": "usubjid",
+    "time": "response_day",
+    "arm": "arm",
+    "status": "treatment_status",
+    "sort_category": "best_overall_response"
+  },
+  "lanes": {
+    "data_types": ["response"],
+    "category_field": "response",
+    "color_map": {
+      "CR": "#006644",
+      "Complete Response (CR)": "#006644",
+      "PR": "#36B37E",
+      "Partial Response (PR)": "#36B37E",
+      "SD": "#0052CC",
+      "Stable Disease (SD)": "#0052CC",
+      "PD": "#DE350B",
+      "Progressive Disease (PD)": "#DE350B",
+      "NE": "#97A0AF",
+      "Not Available": "#97A0AF",
+      "Not Evaluable": "#97A0AF"
+    },
+    "default_color": "#97A0AF"
+  },
+  "markers": [
+    {
+      "data_type": "ae",
+      "label": "Grade 3+ AE",
+      "symbol": "circle",
+      "color": "#FF5630",
+      "size": 8,
+      "tooltip_fields": ["ae_term", "ae_grade", "ae_serious"],
+      "tooltip_template": "{usubjid}<br>AE: {ae_term}<br>Grade: {ae_grade}<br>Day {response_day}"
+    },
+    {
+      "data_type": "dose_mod",
+      "label": "Dose Modification",
+      "symbol": "triangle-down",
+      "color": "#FFAB00",
+      "size": 9,
+      "tooltip_fields": ["dose_action", "dose_amount"],
+      "tooltip_template": "{usubjid}<br>Dose: {dose_action}<br>Day {response_day}"
+    }
+  ],
+  "status": {
+    "field": "treatment_status",
+    "entries": {
+      "Continue": { "symbol": "triangle-right", "color": "#36B37E" },
+      "Death": { "symbol": "x", "color": "#091E42" },
+      "Complete": { "symbol": "square", "color": "#0052CC" },
+      "Withdrawn": { "symbol": "diamond", "color": "#FF5630" }
+    },
+    "default_symbol": "circle",
+    "default_color": "#97A0AF",
+    "gap_fraction": 0.05,
+    "gap_min": 10
+  },
+  "configurable": {
+    "sort_by": "duration_desc",
+    "sort_categories": ["CR", "PR", "SD", "PD", "NE"],
+    "bar_thickness": 0.7,
+    "show_status_markers": true,
+    "show_legend": true,
+    "x_title": "Study Day",
+    "max_visible": null,
+    "footnote": null
+  },
+  "title": "Patient Treatment Timeline"
+}

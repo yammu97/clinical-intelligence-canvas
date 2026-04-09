@@ -1,0 +1,54 @@
+{
+  "id": "edish_v1",
+  "name": "eDISH Plot (Hy's Law Assessment)",
+  "type": "scatter",
+  "description": "Evaluation of Drug-Induced Serious Hepatotoxicity per FDA 2009 guidance. Plots peak ALT/ULN vs peak Bilirubin/ULN per subject with Hy's Law quadrant thresholds. Fetches all 4 liver markers (ALT, AST, BILI, ALP) + demographics in one query.",
+  "sql": "WITH lab_numeric AS (\n  SELECT\n    comprehendid,\n    UPPER(lbtestcd) AS testcd,\n    COALESCE(lbstresn, CASE WHEN lborres ~ '^[0-9.]+$' THEN lborres::numeric ELSE NULL END) AS result_val,\n    COALESCE(NULLIF(lbstnrhi, 0), {uln_fallback}) AS uln\n  FROM RPT_LAB_INFORMATION\n  WHERE access_type = 'blind'\n    AND studyid = '{study_id}'\n    AND UPPER(lbtestcd) IN ('ALT','ALAT','SGPT','AST','ASAT','SGOT','BILI','TBILI','ALP','ALKP')\n    {baseline_filter}\n),\npeaks AS (\n  SELECT\n    comprehendid,\n    MAX(CASE WHEN testcd IN ('ALT','ALAT','SGPT') AND uln > 0 THEN result_val / uln END) AS peak_alt_uln,\n    MAX(CASE WHEN testcd IN ('AST','ASAT','SGOT') AND uln > 0 THEN result_val / uln END) AS peak_ast_uln,\n    MAX(CASE WHEN testcd IN ('BILI','TBILI') AND uln > 0 THEN result_val / uln END) AS peak_bili_uln,\n    MAX(CASE WHEN testcd IN ('ALP','ALKP') AND uln > 0 THEN result_val / uln END) AS peak_alp_uln\n  FROM lab_numeric\n  WHERE result_val IS NOT NULL\n  GROUP BY comprehendid\n)\nSELECT\n  sd.usubjid,\n  sd.arm,\n  sd.gender,\n  ROUND(p.peak_alt_uln::numeric, 2) AS peak_alt_uln,\n  ROUND(p.peak_ast_uln::numeric, 2) AS peak_ast_uln,\n  ROUND(p.peak_bili_uln::numeric, 2) AS peak_bili_uln,\n  ROUND(p.peak_alp_uln::numeric, 2) AS peak_alp_uln\nFROM peaks p\nINNER JOIN rpt_subject_detail sd\n  ON p.comprehendid = sd.comprehendid\n  AND sd.access_type = 'blind'\n  AND sd.studyid = '{study_id}'\nWHERE p.peak_alt_uln IS NOT NULL\n  AND p.peak_bili_uln IS NOT NULL\nORDER BY p.peak_alt_uln DESC",
+  "field_map": {
+    "x_field": "peak_alt_uln",
+    "y_field": "peak_bili_uln",
+    "color_field": "arm",
+    "label_field": "usubjid"
+  },
+  "x_title": "Peak ALT (\u00d7ULN)",
+  "y_title": "Peak Total Bilirubin (\u00d7ULN)",
+  "reference_lines": [
+    {"axis": "x", "value": 3, "label": "ALT 3\u00d7ULN", "color": "#505F79"},
+    {"axis": "y", "value": 2, "label": "Bili 2\u00d7ULN", "color": "#505F79"}
+  ],
+  "quadrant_labels": {
+    "upper_right": "Hy's Law",
+    "upper_left": "Cholestasis / Gilbert's",
+    "lower_right": "Temple's Corollary",
+    "lower_left": "Normal Range"
+  },
+  "configurable": {
+    "analytes": {"x": "ALT", "y": "BILI"},
+    "thresholds": {"x": 3, "y": 2},
+    "scale": "log",
+    "color_by": "arm",
+    "baseline": "exclude",
+    "time_window": "on_treatment",
+    "uln_source": "data",
+    "uln_values": {"ALT": 40, "AST": 40, "BILI": 1.2, "ALP": 120},
+    "show_labels_in_quadrant": "upper_right",
+    "show_quadrant_labels": true,
+    "show_quadrant_fills": true,
+    "footnote": null
+  },
+  "analyte_codes": {
+    "ALT": ["ALT", "ALAT", "SGPT"],
+    "AST": ["AST", "ASAT", "SGOT"],
+    "BILI": ["BILI", "TBILI"],
+    "ALP": ["ALP", "ALKP"]
+  },
+  "analyte_field_map": {
+    "ALT": "peak_alt_uln",
+    "AST": "peak_ast_uln",
+    "BILI": "peak_bili_uln",
+    "ALP": "peak_alp_uln"
+  },
+  "tooltip_fields": ["usubjid", "arm", "gender", "peak_alt_uln", "peak_ast_uln", "peak_bili_uln", "peak_alp_uln"],
+  "colors": {},
+  "title": "eDISH Plot — Hy's Law Assessment"
+}

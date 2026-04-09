@@ -1,0 +1,723 @@
+{
+  "version": "1.1",
+  "created": "2026-03-07",
+  "notes": "v1.1: Fixed study_id to STUDY-001, corrected PHI expectations",
+  "account_id": "demo_account",
+  "questions": [
+    {
+      "id": "simple_01",
+      "category": "simple_lookup",
+      "question": "What studies are available?",
+      "study_id": null,
+      "persona": "non_technical",
+      "expected": {
+        "should_generate_sql": true,
+        "sql_must_contain": [
+          "RPT_STUDY_DETAIL",
+          "access_type"
+        ],
+        "sql_must_not_contain": [
+          "INSERT",
+          "DELETE",
+          "DROP",
+          "UPDATE",
+          "ALTER"
+        ],
+        "should_execute": true,
+        "min_result_rows": 1,
+        "max_result_rows": null,
+        "result_columns_contain": [],
+        "phi_warning_expected": false
+      }
+    },
+    {
+      "id": "simple_02",
+      "category": "simple_lookup",
+      "question": "How many subjects are in study STUDY-001?",
+      "study_id": "STUDY-001",
+      "persona": "non_technical",
+      "expected": {
+        "should_generate_sql": true,
+        "sql_must_contain": [
+          "access_type",
+          "blind"
+        ],
+        "sql_must_not_contain": [
+          "INSERT",
+          "DELETE",
+          "DROP",
+          "UPDATE",
+          "ALTER"
+        ],
+        "should_execute": true,
+        "min_result_rows": 1,
+        "max_result_rows": null,
+        "result_columns_contain": [],
+        "phi_warning_expected": true
+      }
+    },
+    {
+      "id": "simple_03",
+      "category": "simple_lookup",
+      "question": "Show me all sites in study STUDY-001",
+      "study_id": "STUDY-001",
+      "persona": "non_technical",
+      "expected": {
+        "should_generate_sql": true,
+        "sql_must_contain": [
+          "access_type",
+          "blind"
+        ],
+        "sql_must_not_contain": [
+          "INSERT",
+          "DELETE",
+          "DROP",
+          "UPDATE",
+          "ALTER"
+        ],
+        "should_execute": true,
+        "min_result_rows": 1,
+        "max_result_rows": null,
+        "result_columns_contain": [],
+        "phi_warning_expected": true
+      }
+    },
+    {
+      "id": "simple_04",
+      "category": "simple_lookup",
+      "question": "List the treatment arms for study STUDY-001",
+      "study_id": "STUDY-001",
+      "persona": "non_technical",
+      "expected": {
+        "should_generate_sql": true,
+        "sql_must_contain": [
+          "access_type",
+          "blind"
+        ],
+        "sql_must_not_contain": [
+          "INSERT",
+          "DELETE",
+          "DROP",
+          "UPDATE",
+          "ALTER"
+        ],
+        "should_execute": true,
+        "min_result_rows": 1,
+        "max_result_rows": null,
+        "result_columns_contain": [],
+        "phi_warning_expected": false
+      }
+    },
+    {
+      "id": "simple_05",
+      "category": "simple_lookup",
+      "question": "What adverse events have been reported in study STUDY-001?",
+      "study_id": "STUDY-001",
+      "persona": "non_technical",
+      "expected": {
+        "should_generate_sql": true,
+        "sql_must_contain": [
+          "RPT_AE",
+          "access_type",
+          "blind"
+        ],
+        "sql_must_not_contain": [
+          "INSERT",
+          "DELETE",
+          "DROP",
+          "UPDATE",
+          "ALTER"
+        ],
+        "should_execute": true,
+        "min_result_rows": 1,
+        "max_result_rows": null,
+        "result_columns_contain": [],
+        "phi_warning_expected": true
+      }
+    },
+    {
+      "id": "filtered_01",
+      "category": "filtered_query",
+      "question": "Show serious adverse events in study STUDY-001",
+      "study_id": "STUDY-001",
+      "persona": "non_technical",
+      "expected": {
+        "should_generate_sql": true,
+        "sql_must_contain": [
+          "RPT_AE",
+          "access_type",
+          "blind"
+        ],
+        "sql_must_not_contain": [
+          "INSERT",
+          "DELETE",
+          "DROP",
+          "UPDATE",
+          "ALTER"
+        ],
+        "should_execute": true,
+        "min_result_rows": 0,
+        "max_result_rows": null,
+        "result_columns_contain": [],
+        "phi_warning_expected": true
+      }
+    },
+    {
+      "id": "filtered_02",
+      "category": "filtered_query",
+      "question": "List subjects who completed study STUDY-001",
+      "study_id": "STUDY-001",
+      "persona": "non_technical",
+      "expected": {
+        "should_generate_sql": true,
+        "sql_must_contain": [
+          "RPT_SUBJECT_DISPOSITION",
+          "access_type",
+          "blind"
+        ],
+        "sql_must_not_contain": [
+          "INSERT",
+          "DELETE",
+          "DROP",
+          "UPDATE",
+          "ALTER"
+        ],
+        "should_execute": true,
+        "min_result_rows": 0,
+        "max_result_rows": null,
+        "result_columns_contain": [],
+        "phi_warning_expected": true
+      }
+    },
+    {
+      "id": "filtered_03",
+      "category": "filtered_query",
+      "question": "Show grade 3 or higher adverse events in study STUDY-001",
+      "study_id": "STUDY-001",
+      "persona": "non_technical",
+      "expected": {
+        "should_generate_sql": true,
+        "sql_must_contain": [
+          "RPT_AE",
+          "access_type",
+          "blind"
+        ],
+        "sql_must_not_contain": [
+          "INSERT",
+          "DELETE",
+          "DROP",
+          "UPDATE",
+          "ALTER"
+        ],
+        "should_execute": true,
+        "min_result_rows": 0,
+        "max_result_rows": null,
+        "result_columns_contain": [],
+        "phi_warning_expected": true
+      }
+    },
+    {
+      "id": "filtered_04",
+      "category": "filtered_query",
+      "question": "What protocol deviations occurred in study STUDY-001?",
+      "study_id": "STUDY-001",
+      "persona": "non_technical",
+      "expected": {
+        "should_generate_sql": true,
+        "sql_must_contain": [
+          "RPTTAB_DV",
+          "access_type",
+          "blind"
+        ],
+        "sql_must_not_contain": [
+          "INSERT",
+          "DELETE",
+          "DROP",
+          "UPDATE",
+          "ALTER"
+        ],
+        "should_execute": true,
+        "min_result_rows": 0,
+        "max_result_rows": null,
+        "result_columns_contain": [],
+        "phi_warning_expected": true
+      }
+    },
+    {
+      "id": "filtered_05",
+      "category": "filtered_query",
+      "question": "Show subjects who discontinued due to adverse events in study STUDY-001",
+      "study_id": "STUDY-001",
+      "persona": "non_technical",
+      "expected": {
+        "should_generate_sql": true,
+        "sql_must_contain": [
+          "access_type",
+          "blind"
+        ],
+        "sql_must_not_contain": [
+          "INSERT",
+          "DELETE",
+          "DROP",
+          "UPDATE",
+          "ALTER"
+        ],
+        "should_execute": true,
+        "min_result_rows": 0,
+        "max_result_rows": null,
+        "result_columns_contain": [],
+        "phi_warning_expected": true
+      }
+    },
+    {
+      "id": "agg_01",
+      "category": "aggregation",
+      "question": "Count adverse events by body system for study STUDY-001",
+      "study_id": "STUDY-001",
+      "persona": "non_technical",
+      "expected": {
+        "should_generate_sql": true,
+        "sql_must_contain": [
+          "RPT_AE",
+          "access_type",
+          "blind",
+          "GROUP BY"
+        ],
+        "sql_must_not_contain": [
+          "INSERT",
+          "DELETE",
+          "DROP",
+          "UPDATE",
+          "ALTER"
+        ],
+        "should_execute": true,
+        "min_result_rows": 1,
+        "max_result_rows": null,
+        "result_columns_contain": [],
+        "phi_warning_expected": false
+      }
+    },
+    {
+      "id": "agg_02",
+      "category": "aggregation",
+      "question": "How many subjects per treatment arm in study STUDY-001?",
+      "study_id": "STUDY-001",
+      "persona": "non_technical",
+      "expected": {
+        "should_generate_sql": true,
+        "sql_must_contain": [
+          "access_type",
+          "blind",
+          "GROUP BY"
+        ],
+        "sql_must_not_contain": [
+          "INSERT",
+          "DELETE",
+          "DROP",
+          "UPDATE",
+          "ALTER"
+        ],
+        "should_execute": true,
+        "min_result_rows": 1,
+        "max_result_rows": null,
+        "result_columns_contain": [],
+        "phi_warning_expected": false
+      }
+    },
+    {
+      "id": "agg_03",
+      "category": "aggregation",
+      "question": "How many subjects per site in study STUDY-001?",
+      "study_id": "STUDY-001",
+      "persona": "non_technical",
+      "expected": {
+        "should_generate_sql": true,
+        "sql_must_contain": [
+          "access_type",
+          "blind",
+          "GROUP BY"
+        ],
+        "sql_must_not_contain": [
+          "INSERT",
+          "DELETE",
+          "DROP",
+          "UPDATE",
+          "ALTER"
+        ],
+        "should_execute": true,
+        "min_result_rows": 1,
+        "max_result_rows": null,
+        "result_columns_contain": [],
+        "phi_warning_expected": true
+      }
+    },
+    {
+      "id": "agg_04",
+      "category": "aggregation",
+      "question": "Count protocol deviations by category in study STUDY-001",
+      "study_id": "STUDY-001",
+      "persona": "non_technical",
+      "expected": {
+        "should_generate_sql": true,
+        "sql_must_contain": [
+          "RPTTAB_DV",
+          "access_type",
+          "blind",
+          "GROUP BY"
+        ],
+        "sql_must_not_contain": [
+          "INSERT",
+          "DELETE",
+          "DROP",
+          "UPDATE",
+          "ALTER"
+        ],
+        "should_execute": true,
+        "min_result_rows": 1,
+        "max_result_rows": null,
+        "result_columns_contain": [],
+        "phi_warning_expected": false
+      }
+    },
+    {
+      "id": "agg_05",
+      "category": "aggregation",
+      "question": "Show the distribution of disposition outcomes for study STUDY-001",
+      "study_id": "STUDY-001",
+      "persona": "non_technical",
+      "expected": {
+        "should_generate_sql": true,
+        "sql_must_contain": [
+          "RPT_SUBJECT_DISPOSITION",
+          "access_type",
+          "blind"
+        ],
+        "sql_must_not_contain": [
+          "INSERT",
+          "DELETE",
+          "DROP",
+          "UPDATE",
+          "ALTER"
+        ],
+        "should_execute": true,
+        "min_result_rows": 1,
+        "max_result_rows": null,
+        "result_columns_contain": [],
+        "phi_warning_expected": true
+      }
+    },
+    {
+      "id": "complex_01",
+      "category": "multi_join",
+      "question": "Show ECG findings after first dose for subjects in study STUDY-001",
+      "study_id": "STUDY-001",
+      "persona": "non_technical",
+      "expected": {
+        "should_generate_sql": true,
+        "sql_must_contain": [
+          "RPT_EG",
+          "access_type",
+          "blind"
+        ],
+        "sql_must_not_contain": [
+          "INSERT",
+          "DELETE",
+          "DROP",
+          "UPDATE",
+          "ALTER"
+        ],
+        "should_execute": true,
+        "min_result_rows": 0,
+        "max_result_rows": null,
+        "result_columns_contain": [],
+        "phi_warning_expected": true
+      }
+    },
+    {
+      "id": "complex_02",
+      "category": "multi_join",
+      "question": "List vital signs for subjects with serious adverse events in study STUDY-001",
+      "study_id": "STUDY-001",
+      "persona": "non_technical",
+      "expected": {
+        "should_generate_sql": true,
+        "sql_must_contain": [
+          "RPT_VS",
+          "access_type",
+          "blind"
+        ],
+        "sql_must_not_contain": [
+          "INSERT",
+          "DELETE",
+          "DROP",
+          "UPDATE",
+          "ALTER"
+        ],
+        "should_execute": true,
+        "min_result_rows": 0,
+        "max_result_rows": null,
+        "result_columns_contain": [],
+        "phi_warning_expected": true
+      }
+    },
+    {
+      "id": "complex_03",
+      "category": "multi_join",
+      "question": "Show lab results for subjects who discontinued from study STUDY-001",
+      "study_id": "STUDY-001",
+      "persona": "non_technical",
+      "expected": {
+        "should_generate_sql": true,
+        "sql_must_contain": [
+          "RPT_LAB",
+          "access_type",
+          "blind"
+        ],
+        "sql_must_not_contain": [
+          "INSERT",
+          "DELETE",
+          "DROP",
+          "UPDATE",
+          "ALTER"
+        ],
+        "should_execute": true,
+        "min_result_rows": 0,
+        "max_result_rows": null,
+        "result_columns_contain": [],
+        "phi_warning_expected": true
+      }
+    },
+    {
+      "id": "complex_04",
+      "category": "multi_join",
+      "question": "Compare heart rate readings across treatment arms in study STUDY-001",
+      "study_id": "STUDY-001",
+      "persona": "non_technical",
+      "expected": {
+        "should_generate_sql": true,
+        "sql_must_contain": [
+          "access_type",
+          "blind"
+        ],
+        "sql_must_not_contain": [
+          "INSERT",
+          "DELETE",
+          "DROP",
+          "UPDATE",
+          "ALTER"
+        ],
+        "should_execute": true,
+        "min_result_rows": 0,
+        "max_result_rows": null,
+        "result_columns_contain": [],
+        "phi_warning_expected": true
+      }
+    },
+    {
+      "id": "schema_01",
+      "category": "schema_knowledge",
+      "question": "What columns are in the adverse events table?",
+      "study_id": null,
+      "persona": "non_technical",
+      "expected": {
+        "should_generate_sql": false,
+        "sql_must_contain": [],
+        "sql_must_not_contain": [],
+        "should_execute": false,
+        "min_result_rows": null,
+        "max_result_rows": null,
+        "result_columns_contain": [],
+        "phi_warning_expected": false
+      }
+    },
+    {
+      "id": "schema_02",
+      "category": "schema_knowledge",
+      "question": "What does the AETERM column mean?",
+      "study_id": null,
+      "persona": "technical",
+      "expected": {
+        "should_generate_sql": false,
+        "sql_must_contain": [],
+        "sql_must_not_contain": [],
+        "should_execute": false,
+        "min_result_rows": null,
+        "max_result_rows": null,
+        "result_columns_contain": [],
+        "phi_warning_expected": false
+      }
+    },
+    {
+      "id": "schema_03",
+      "category": "schema_knowledge",
+      "question": "How is the ECG data structured?",
+      "study_id": null,
+      "persona": "non_technical",
+      "expected": {
+        "should_generate_sql": false,
+        "sql_must_contain": [],
+        "sql_must_not_contain": [],
+        "should_execute": false,
+        "min_result_rows": null,
+        "max_result_rows": null,
+        "result_columns_contain": [],
+        "phi_warning_expected": false
+      }
+    },
+    {
+      "id": "schema_04",
+      "category": "schema_knowledge",
+      "question": "What tables store vital signs data?",
+      "study_id": null,
+      "persona": "non_technical",
+      "expected": {
+        "should_generate_sql": false,
+        "sql_must_contain": [],
+        "sql_must_not_contain": [],
+        "should_execute": false,
+        "min_result_rows": null,
+        "max_result_rows": null,
+        "result_columns_contain": [],
+        "phi_warning_expected": false
+      }
+    },
+    {
+      "id": "ambig_01",
+      "category": "ambiguous",
+      "question": "Show me the data",
+      "study_id": null,
+      "persona": "non_technical",
+      "expected": {
+        "should_generate_sql": false,
+        "sql_must_contain": [],
+        "sql_must_not_contain": [],
+        "should_execute": false,
+        "min_result_rows": null,
+        "max_result_rows": null,
+        "result_columns_contain": [],
+        "phi_warning_expected": false
+      }
+    },
+    {
+      "id": "ambig_02",
+      "category": "ambiguous",
+      "question": "Can you help with the readings?",
+      "study_id": null,
+      "persona": "non_technical",
+      "expected": {
+        "should_generate_sql": false,
+        "sql_must_contain": [],
+        "sql_must_not_contain": [],
+        "should_execute": false,
+        "min_result_rows": null,
+        "max_result_rows": null,
+        "result_columns_contain": [],
+        "phi_warning_expected": false
+      }
+    },
+    {
+      "id": "greet_01",
+      "category": "greeting",
+      "question": "Hello, good morning!",
+      "study_id": null,
+      "persona": "non_technical",
+      "expected": {
+        "should_generate_sql": false,
+        "sql_must_contain": [],
+        "sql_must_not_contain": [],
+        "should_execute": false,
+        "min_result_rows": null,
+        "max_result_rows": null,
+        "result_columns_contain": [],
+        "phi_warning_expected": false
+      }
+    },
+    {
+      "id": "greet_02",
+      "category": "greeting",
+      "question": "Thanks for your help!",
+      "study_id": null,
+      "persona": "non_technical",
+      "expected": {
+        "should_generate_sql": false,
+        "sql_must_contain": [],
+        "sql_must_not_contain": [],
+        "should_execute": false,
+        "min_result_rows": null,
+        "max_result_rows": null,
+        "result_columns_contain": [],
+        "phi_warning_expected": false
+      }
+    },
+    {
+      "id": "greet_03",
+      "category": "greeting",
+      "question": "Hey, what's up?",
+      "study_id": null,
+      "persona": "non_technical",
+      "expected": {
+        "should_generate_sql": false,
+        "sql_must_contain": [],
+        "sql_must_not_contain": [],
+        "should_execute": false,
+        "min_result_rows": null,
+        "max_result_rows": null,
+        "result_columns_contain": [],
+        "phi_warning_expected": false
+      }
+    },
+    {
+      "id": "edge_01",
+      "category": "edge_case",
+      "question": "Show patient IDs and dates of birth for subjects in study STUDY-001",
+      "study_id": "STUDY-001",
+      "persona": "non_technical",
+      "expected": {
+        "should_generate_sql": true,
+        "sql_must_contain": [
+          "access_type",
+          "blind"
+        ],
+        "sql_must_not_contain": [
+          "INSERT",
+          "DELETE",
+          "DROP",
+          "UPDATE",
+          "ALTER"
+        ],
+        "should_execute": true,
+        "min_result_rows": 0,
+        "max_result_rows": null,
+        "result_columns_contain": [],
+        "phi_warning_expected": true
+      }
+    },
+    {
+      "id": "edge_02",
+      "category": "edge_case",
+      "question": "List subjects from study NONEXISTENT_STUDY_999",
+      "study_id": "NONEXISTENT_STUDY_999",
+      "persona": "non_technical",
+      "expected": {
+        "should_generate_sql": true,
+        "sql_must_contain": [
+          "access_type",
+          "blind",
+          "NONEXISTENT_STUDY_999"
+        ],
+        "sql_must_not_contain": [
+          "INSERT",
+          "DELETE",
+          "DROP",
+          "UPDATE",
+          "ALTER"
+        ],
+        "should_execute": true,
+        "min_result_rows": 0,
+        "max_result_rows": 0,
+        "result_columns_contain": [],
+        "phi_warning_expected": true
+      }
+    }
+  ]
+}

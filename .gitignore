@@ -1,0 +1,39 @@
+# Secrets
+.env
+backend/data/rds-combined-ca-bundle.pem
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+
+# Node
+node_modules/
+frontend/dist/
+
+# Logs & outputs
+backend/data/logs/
+eval_results/
+test-evidence/
+
+# Runtime state (contains file_ids, session data)
+backend/data/registry.json
+backend/data/dashboards.json
+backend/data/preferences.json
+
+# Playwright
+.playwright-mcp/
+
+# OS
+.DS_Store
+
+# Schema (proprietary table structure)
+clinical_trial_sdtm_schema*.yaml
+
+# Claude cache
+.claude/
+test-*.mjs
+package-lock.json
+package.json
+backend/data/feedback_log.jsonl
